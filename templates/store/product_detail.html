@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GM Motors - {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb text-muted">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-info text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'product_list' %}" class="text-info text-decoration-none">Shop</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'product_list' %}?category={{ product.category.slug }}" class="text-info text-decoration-none">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active text-white" aria-current="page">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5">
+        <!-- Images Gallery -->
+        <div class="col-lg-6">
+            <div class="glass-panel p-3">
+                <div class="product-detail-img-main mb-3 text-center bg-darker rounded overflow-hidden position-relative">
+                    {% if product.discount_price %}
+                    <span class="product-badge">-{{ product.get_discount_percentage }}%</span>
+                    {% endif %}
+                    <img id="main-product-img" src="{{ product.image.url }}" class="img-fluid rounded" style="max-height: 450px; object-fit: contain;">
+                </div>
+                
+                <!-- Additional Images Carousel/List -->
+                {% if product.images.exists %}
+                <div class="row g-2">
+                    <div class="col-3">
+                        <img src="{{ product.image.url }}" class="img-thumbnail bg-dark border-secondary p-1 cursor-pointer gallery-thumb active" onclick="setMainImage(this.src)" style="height: 80px; object-fit: cover;">
+                    </div>
+                    {% for img in product.images.all %}
+                    <div class="col-3">
+                        <img src="{{ img.image.url }}" class="img-thumbnail bg-dark border-secondary p-1 cursor-pointer gallery-thumb" onclick="setMainImage(this.src)" style="height: 80px; object-fit: cover;">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Product Actions and Detail -->
+        <div class="col-lg-6">
+            <div class="glass-panel p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="text-info font-family-orbitron sub-header fs-7 mb-2 d-block">{{ product.category.name }}</span>
+                    <h1 class="h2 font-family-orbitron mb-3">{{ product.name }}</h1>
+                    
+                    <!-- Rating and Reviews overview -->
+                    <div class="d-flex align-items-center mb-3 gap-2">
+                        <div class="star-rating">
+                            <i class="fas fa-star text-warning"></i>
+                            <span class="text-white small ms-1">{{ average_rating|stringformat:".1f" }} / 5.0</span>
+                        </div>
+                        <span class="text-muted small">|</span>
+                        <span class="text-muted small">{{ reviews.count }} Reviews</span>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="d-flex align-items-baseline mb-4 gap-3">
+                        <h2 class="h3 font-family-orbitron text-white">₹{{ product.get_price }}</h2>
+                        {% if product.discount_price %}
+                        <h4 class="h5 font-family-orbitron text-muted text-decoration-line-through">₹{{ product.price }}</h4>
+                        {% endif %}
+                    </div>
+
+                    <p class="text-muted small mb-4">{{ product.description }}</p>
+
+                    <!-- Inventory details -->
+                    <div class="mb-4">
+                        <div class="d-flex gap-2 align-items-center mb-1">
+                            <span class="text-muted small">SKU:</span>
+                            <span class="text-white small fw-bold font-family-orbitron">{{ product.sku }}</span>
+                        </div>
+                        <div class="d-flex gap-2 align-items-center">
+                            <span class="text-muted small">Availability:</span>
+                            {% if product.stock > 0 %}
+                            <span class="text-success small fw-bold"><i class="fa-solid fa-circle-check me-1"></i>In Stock ({{ product.stock }} items available)</span>
+                            {% else %}
+                            <span class="text-danger small fw-bold"><i class="fa-solid fa-circle-xmark me-1"></i>Out of Stock</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add to cart workflow -->
+                <div>
+                    {% if product.stock > 0 %}
+                    <form class="mb-4">
+                        {% csrf_token %}
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-3">
+                                <label class="visually-hidden">Quantity</label>
+                                <input type="number" id="qty-selector" class="form-control bg-dark text-white border-secondary text-center glow-border" value="1" min="1" max="{{ product.stock }}">
+                            </div>
+                            <div class="col-md-9">
+                                <button type="button" class="btn btn-neon w-100 ajax-add-to-cart" data-product-id="{{ product.id }}" data-url="{% url 'add_to_cart_ajax' %}" id="add-to-cart-detail-btn">
+                                    <i class="fa-solid fa-cart-plus me-2"></i>Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    {% endif %}
+
+                    <div class="d-flex gap-3">
+                        <button class="btn btn-dark border-secondary w-50 py-2 ajax-toggle-wishlist" data-product-id="{{ product.id }}" data-url="{% url 'toggle_wishlist_ajax' %}">
+                            <i class="{% if in_wishlist %}fas fa-heart text-danger{% else %}far fa-heart{% endif %} me-2"></i>Wishlist
+                        </button>
+                        <a href="{% url 'product_list' %}" class="btn btn-outline-secondary w-50 py-2">
+                            <i class="fa-solid fa-arrow-left me-2"></i>Back to Shop
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews grid section -->
+    <div class="row mt-5 g-4">
+        <div class="col-lg-6">
+            <div class="glass-panel p-4 h-100">
+                <h3 class="h4 brand-font text-info border-bottom border-secondary pb-2 mb-4">Customer Reviews</h3>
+                <div style="max-height: 400px; overflow-y: auto;" class="pe-2">
+                    {% for rev in reviews %}
+                    <div class="border-bottom border-secondary pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0 text-white font-family-orbitron fs-6"><i class="fa-solid fa-user-circle text-info me-2"></i>{{ rev.user.username }}</h6>
+                            <div class="star-rating">
+                                {% for i in "12345"|make_list %}
+                                    {% if forloop.counter <= rev.rating %}
+                                        <i class="fas fa-star text-warning"></i>
+                                    {% else %}
+                                        <i class="far fa-star text-secondary"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-1">{{ rev.comment }}</p>
+                        <span class="text-xs text-muted" style="font-size: 0.75rem;">{{ rev.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="fa-solid fa-comments fs-3 mb-2"></i>
+                        <p class="small">No reviews yet for this product. Be the first!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="glass-panel p-4 h-100">
+                <h3 class="h4 brand-font text-info border-bottom border-secondary pb-2 mb-4">Post a Review</h3>
+                {% if request.user.is_authenticated %}
+                    {% if already_reviewed %}
+                    <div class="alert alert-info bg-dark text-white border-info mb-0">
+                        <i class="fa-solid fa-info-circle me-2"></i>You have already reviewed this product.
+                    </div>
+                    {% else %}
+                    <form action="{% url 'product_detail' product.slug %}" method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Rating</label>
+                            {{ review_form.rating }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Your Review</label>
+                            {{ review_form.comment }}
+                        </div>
+                        <button type="submit" class="btn btn-neon w-100">Submit Review</button>
+                    </form>
+                    {% endif %}
+                {% else %}
+                <div class="text-center py-4">
+                    <p class="text-muted small">You must be logged in to leave a review.</p>
+                    <a href="{% url 'login' %}" class="btn btn-neon btn-sm">Login now</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Related products -->
+    {% if related_products %}
+    <div class="mt-5">
+        <h3 class="h4 brand-font text-info border-bottom border-secondary pb-2 mb-4">Related Accessories</h3>
+        <div class="row g-4">
+            {% for prod in related_products %}
+            <div class="col-lg-3 col-md-6">
+                <div class="product-card">
+                    <div class="product-img-container">
+                        {% if prod.discount_price %}
+                        <span class="product-badge">-{{ prod.get_discount_percentage }}%</span>
+                        {% endif %}
+                        <a href="{% url 'product_detail' prod.slug %}">
+                            <img src="{{ prod.image.url }}" alt="{{ prod.name }}">
+                        </a>
+                        <button class="product-wishlist-btn ajax-toggle-wishlist" data-product-id="{{ prod.id }}" data-url="{% url 'toggle_wishlist_ajax' %}" title="Add to Wishlist">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category">{{ prod.category.name }}</span>
+                        <a href="{% url 'product_detail' prod.slug %}" class="product-title">{{ prod.name }}</a>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <div class="product-price-container">
+                                <span class="product-price">₹{{ prod.get_price }}</span>
+                            </div>
+                            
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-neon p-2 ajax-add-to-cart" data-product-id="{{ prod.id }}" data-url="{% url 'add_to_cart_ajax' %}" title="Add to Cart">
+                                <i class="fa-solid fa-cart-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function setMainImage(src) {
+        document.getElementById('main-product-img').src = src;
+        
+        // Remove active class from thumbs
+        const thumbs = document.querySelectorAll('.gallery-thumb');
+        thumbs.forEach(thumb => {
+            thumb.classList.remove('active');
+            if (thumb.src === src) {
+                thumb.classList.add('active');
+            }
+        });
+    }
+
+    // Dynamic qty update for add to cart detail button
+    const qtySelector = document.getElementById('qty-selector');
+    const addToCartBtn = document.getElementById('add-to-cart-detail-btn');
+    if (qtySelector && addToCartBtn) {
+        qtySelector.addEventListener('change', function() {
+            addToCartBtn.dataset.qty = this.value;
+        });
+    }
+</script>
+<style>
+    .gallery-thumb.active {
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 8px var(--primary-glow);
+    }
+</style>
+{% endblock %}

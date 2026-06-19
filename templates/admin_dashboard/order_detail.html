@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GM Motors Accessories - Order Update{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-md-5">
+    <div class="row g-4">
+        <!-- Sidebar Navigation column -->
+        <div class="col-lg-3">
+            <div class="glass-panel admin-sidebar p-3">
+                <div class="text-center py-4 border-bottom border-secondary mb-3">
+                    <h5 class="brand-font text-warning mb-0"><i class="fa-solid fa-gauge-high me-2"></i>ADMIN PORTAL</h5>
+                    <span class="text-muted small">Store Overview</span>
+                </div>
+                <div class="d-flex flex-column">
+                    <a href="{% url 'admin_dashboard' %}" class="admin-nav-link">
+                        <i class="fa-solid fa-chart-pie"></i>Dashboard Stats
+                    </a>
+                    <a href="{% url 'admin_products' %}" class="admin-nav-link">
+                        <i class="fa-solid fa-gears"></i>Manage Products
+                    </a>
+                    <a href="{% url 'admin_categories' %}" class="admin-nav-link">
+                        <i class="fa-solid fa-tags"></i>Manage Categories
+                    </a>
+                    <a href="{% url 'admin_orders' %}" class="admin-nav-link active">
+                        <i class="fa-solid fa-truck-ramp-box"></i>Manage Orders
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Detail & Update View -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h3 font-family-orbitron text-white mb-0">UPDATE ORDER #{{ order.order_number }}</h2>
+                <a href="{% url 'admin_orders' %}" class="btn btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-2"></i>Back to Orders
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <!-- Update Actions sidebar -->
+                <div class="col-md-5">
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="h5 brand-font text-info border-bottom border-secondary pb-2 mb-3">Update Order Status</h4>
+                        
+                        <form method="POST">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Order Status</label>
+                                <select name="status" class="form-select bg-dark text-white border-secondary">
+                                    {% for code, label in STATUS_CHOICES %}
+                                    <option value="{{ code }}" {% if order.status == code %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label text-muted small">Tracking ID / Code</label>
+                                <input type="text" name="tracking_number" class="form-control bg-dark border-secondary text-white font-family-orbitron" placeholder="e.g. SF123456789IN" value="{{ order.tracking_number|default_if_none:'' }}">
+                            </div>
+
+                            <button type="submit" class="btn btn-neon w-100 py-2">
+                                <i class="fa-solid fa-save me-2"></i>Save Status Changes
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="glass-panel p-4">
+                        <h4 class="h5 brand-font text-info border-bottom border-secondary pb-2 mb-3">Delivery Contact</h4>
+                        <p class="mb-1 text-white fw-bold">{{ order.shipping_name }}</p>
+                        <p class="mb-1 text-muted small">{{ order.shipping_address }}</p>
+                        <p class="mb-1 text-muted small">{{ order.shipping_city }}, {{ order.shipping_state }} - {{ order.shipping_zip_code }}</p>
+                        <p class="mb-3 text-muted small">{{ order.shipping_country }}</p>
+                        <p class="mb-0 text-muted small"><i class="fa-solid fa-phone text-info me-2"></i>{{ order.shipping_phone }}</p>
+                    </div>
+                </div>
+
+                <!-- Order items table -->
+                <div class="col-md-7">
+                    <div class="glass-panel p-4 h-100">
+                        <h4 class="h5 brand-font text-info border-bottom border-secondary pb-2 mb-3">Items list</h4>
+                        
+                        <div class="table-responsive mb-4">
+                            <table class="table table-dark table-hover align-middle border-secondary mb-0" style="background: transparent;">
+                                <thead>
+                                    <tr class="border-secondary text-muted small text-uppercase">
+                                        <th scope="col" style="background: transparent;">Product</th>
+                                        <th scope="col" style="background: transparent; text-align: center;">Qty</th>
+                                        <th scope="col" style="background: transparent;">Price</th>
+                                        <th scope="col" style="background: transparent; text-align: right;">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in items %}
+                                    <tr class="border-secondary">
+                                        <td style="background: transparent;">
+                                            <span class="text-white fw-bold small d-block">{{ item.product.name }}</span>
+                                            <span class="text-muted small">SKU: {{ item.product.sku }}</span>
+                                        </td>
+                                        <td style="background: transparent; text-align: center;" class="small font-family-orbitron">
+                                            {{ item.quantity }}
+                                        </td>
+                                        <td style="background: transparent;" class="small font-family-orbitron">
+                                            ₹{{ item.price }}
+                                        </td>
+                                        <td style="background: transparent; text-align: right;" class="text-info small font-family-orbitron">
+                                            ₹{{ item.subtotal }}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <hr class="border-secondary mb-4">
+
+                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                            <span>Subtotal:</span>
+                            <span class="font-family-orbitron text-white">₹{{ order.total_amount }}</span>
+                        </div>
+                        {% if order.discount_amount > 0 %}
+                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                            <span>Discount Applied:</span>
+                            <span class="font-family-orbitron text-danger">-₹{{ order.discount_amount }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-center mb-0 mt-3 pt-3 border-top border-secondary">
+                            <span class="fw-bold brand-font text-white">Grand Total:</span>
+                            <span class="fw-bold font-family-orbitron text-info fs-4">₹{{ order.final_amount }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

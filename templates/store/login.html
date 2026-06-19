@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GM Motors Accessories - Login{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-8">
+            <div class="glass-panel p-4 p-md-5 glow-border">
+                <div class="text-center mb-4">
+                    <h2 class="brand-font text-white mb-1"><span class="text-info">GM</span> MOTORS</h2>
+                    <span class="sub-header text-muted small">Access Your Garage</span>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">Username</label>
+                        {{ form.username }}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label text-muted small">Password</label>
+                        {{ form.password }}
+                    </div>
+
+                    <button type="submit" class="btn btn-neon w-100 py-3 mb-3">
+                        <i class="fa-solid fa-sign-in-alt me-2"></i>Sign In
+                    </button>
+                    
+                    <div class="text-center mt-3">
+                        <span class="text-muted small">New here? <a href="{% url 'register' %}" class="text-info text-decoration-none">Create an Account</a></span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

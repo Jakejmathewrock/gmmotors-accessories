@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GM Motors Accessories - My Notifications{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Sidebar Navigation -->
+        <div class="col-lg-4">
+            <div class="glass-panel p-4 text-center">
+                <div class="position-relative d-inline-block mb-3">
+                    {% if request.user.profile.profile_picture %}
+                    <img src="{{ request.user.profile.profile_picture.url }}" class="rounded-circle border border-info p-1" style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                    <div class="bg-darker rounded-circle border border-secondary d-flex align-items-center justify-content-center text-info" style="width: 150px; height: 150px; margin: 0 auto;">
+                        <i class="fa-solid fa-user" style="font-size: 80px;"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <h4 class="brand-font text-white mb-1">{{ request.user.username }}</h4>
+                <p class="text-muted small mb-4">Member since {{ request.user.date_joined|date:"M Y" }}</p>
+                
+                <div class="list-group list-group-flush bg-transparent text-start border-top border-secondary pt-3">
+                    <a href="{% url 'profile' %}" class="list-group-item bg-transparent text-white border-0 py-3 ps-0">
+                        <i class="fa-solid fa-user-gear me-2 text-muted"></i>Profile Settings
+                    </a>
+                    <a href="{% url 'order_history' %}" class="list-group-item bg-transparent text-white border-0 py-3 ps-0">
+                        <i class="fa-solid fa-box-open me-2 text-muted"></i>My Orders
+                    </a>
+                    <a href="{% url 'wishlist' %}" class="list-group-item bg-transparent text-white border-0 py-3 ps-0">
+                        <i class="fa-regular fa-heart me-2 text-muted"></i>My Wishlist
+                    </a>
+                    <a href="{% url 'notifications_list' %}" class="list-group-item bg-transparent text-info border-0 py-3 ps-0 fw-bold">
+                        <i class="fa-regular fa-bell me-2"></i>Notifications
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications List -->
+        <div class="col-lg-8">
+            <div class="glass-panel p-4">
+                <div class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-2 mb-4 flex-wrap gap-2">
+                    <h2 class="h4 brand-font text-info mb-0">Notifications</h2>
+                    {% if global_notifications_count > 0 %}
+                    <a href="{% url 'mark_notifications_read' %}" class="btn btn-sm btn-outline-info px-3 fs-7">
+                        Mark All as Read
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex flex-column gap-3">
+                    {% for notif in notifications %}
+                    <div class="p-3 border rounded {% if notif.is_read %}border-secondary bg-panel-light{% else %}border-info bg-panel{% endif %} d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="h6 font-family-orbitron text-white mb-1 d-flex align-items-center">
+                                {% if not notif.is_read %}
+                                <span class="spinner-grow spinner-grow-sm text-info me-2" role="status" style="width: 8px; height: 8px;"></span>
+                                {% endif %}
+                                {{ notif.title }}
+                            </h5>
+                            <p class="text-muted small mb-2">{{ notif.message }}</p>
+                            <span class="text-xs text-muted" style="font-size: 0.75rem;">{{ notif.created_at|date:"M d, Y, h:i A" }}</span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-5">
+                        <i class="fa-regular fa-bell-slash fs-1 text-muted mb-3"></i>
+                        <h5 class="brand-font text-white">No notifications</h5>
+                        <p class="text-muted small">You're all caught up! There are no updates at this time.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

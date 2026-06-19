@@ -1,0 +1,349 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GM Motors Accessories - Secure Checkout{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Premium High-Contrast Checkout Styles */
+    .checkout-header {
+        text-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+    }
+    
+    /* Accessible Labels - High Contrast (#E5E7EB) */
+    .form-label-custom {
+        color: #E5E7EB !important;
+        font-weight: 600 !important;
+        font-size: 0.85rem !important;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        display: inline-block;
+    }
+    
+    /* Text Input Overrides for Visibility & High Contrast */
+    #checkout-form .form-control {
+        background-color: #0c121d !important;
+        border: 1.5px solid #4b5563 !important;
+        color: #FFFFFF !important;
+        font-size: 0.95rem !important;
+        padding: 9px 12px !important;
+        border-radius: 6px !important;
+        font-family: 'Inter', sans-serif !important;
+        transition: all 0.2s ease-in-out !important;
+    }
+    #checkout-form .form-control:focus {
+        border-color: #00f0ff !important;
+        box-shadow: 0 0 8px rgba(0, 240, 255, 0.3) !important;
+        background-color: #111827 !important;
+    }
+    #checkout-form .form-control::placeholder {
+        color: #BFC7D5 !important;
+        opacity: 0.75 !important;
+    }
+    
+    /* Description Text - Accessible Contrast (#BFC7D5) */
+    .text-secondary-custom {
+        color: #BFC7D5 !important;
+    }
+    
+    /* Payment Method cards active state visual glow */
+    .payment-method-card {
+        cursor: pointer;
+        border: 1.5px solid #4b5563;
+        border-radius: 8px;
+        padding: 12px 16px;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        background-color: rgba(15, 19, 25, 0.5);
+    }
+    .payment-method-card:hover {
+        border-color: #00f0ff;
+        background-color: rgba(0, 240, 255, 0.03);
+    }
+    .payment-method-card.active {
+        border-color: #00f0ff;
+        background-color: rgba(0, 240, 255, 0.08);
+        box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+    }
+    
+    /* Active Radio styling */
+    .payment-method-card input[type="radio"]:checked {
+        border-color: #00f0ff;
+        background-color: #00f0ff;
+    }
+
+    /* Order Summary details */
+    .summary-item-title {
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
+        font-size: 0.9rem !important;
+    }
+    .summary-label {
+        color: #BFC7D5 !important;
+        font-size: 0.9rem !important;
+        font-weight: 500 !important;
+    }
+    .summary-value {
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
+        font-family: 'Orbitron', sans-serif !important;
+    }
+    
+    /* Grand Total styling */
+    .grand-total-label {
+        font-size: 1.05rem !important;
+        font-weight: 700 !important;
+        color: #FFFFFF !important;
+    }
+    .grand-total-value {
+        font-size: 1.5rem !important;
+        font-weight: 900 !important;
+        color: #00f0ff !important;
+        font-family: 'Orbitron', sans-serif !important;
+        text-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+    }
+    
+    /* Pay Button High Contrast Glow */
+    .btn-pay-custom {
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        background: #00f0ff;
+        color: #080a0c !important;
+        border: 1.5px solid #00f0ff;
+        box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+        transition: all 0.3s ease;
+    }
+    .btn-pay-custom:hover {
+        background: transparent;
+        color: #00f0ff !important;
+        box-shadow: 0 0 25px rgba(0, 240, 255, 0.5);
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="h3 font-family-orbitron mb-4 text-info checkout-header"><i class="fa-solid fa-lock me-2"></i>SECURE CHECKOUT</h1>
+
+    <form method="POST" id="checkout-form">
+        {% csrf_token %}
+        <div class="row g-4">
+            <!-- Address details input -->
+            <div class="col-lg-7">
+                <div class="glass-panel p-3 mb-3">
+                    <h4 class="h5 brand-font text-info border-bottom border-secondary pb-2 mb-3">Shipping Information</h4>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label class="form-label-custom" for="id_shipping_name">Full Name</label>
+                            {{ form.shipping_name }}
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label-custom" for="id_shipping_phone">Phone Number</label>
+                            {{ form.shipping_phone }}
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label-custom" for="id_shipping_address">Street Address</label>
+                            {{ form.shipping_address }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="id_shipping_country">Country</label>
+                            {{ form.shipping_country }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="id_shipping_city">City</label>
+                            {{ form.shipping_city }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="id_shipping_state">State</label>
+                            {{ form.shipping_state }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom" for="id_shipping_zip_code">ZIP Code</label>
+                            {{ form.shipping_zip_code }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-3">
+                    <h4 class="h5 brand-font text-info border-bottom border-secondary pb-2 mb-3">Choose Payment Method</h4>
+                    <div class="d-flex flex-column gap-2">
+                        {% for choice in form.payment_method %}
+                        {% if choice.data.value == 'UPI' or choice.value == 'UPI' or 'UPI' in choice.choice_label %}
+                        <label class="payment-method-card d-flex align-items-center justify-content-between gap-3">
+                            <div class="d-flex align-items-center gap-3">
+                                {{ choice.tag }}
+                                <div>
+                                    <span class="d-block fw-bold text-white font-family-orbitron fs-6">UPI SCAN & PAY</span>
+                                    <span class="text-secondary-custom small d-block" style="font-size: 0.75rem;">Scan QR using GPay, PhonePe, Paytm, or BHIM</span>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 bg-dark rounded px-2 py-1 border border-secondary">
+                                <!-- UPI Icon SVG -->
+                                <svg width="50" height="20" viewBox="0 0 90 32" xmlns="http://www.w3.org/2000/svg">
+                                    <rect width="90" height="32" rx="4" fill="#080a0c"/>
+                                    <text x="10" y="24" font-family="'Orbitron', sans-serif" font-weight="900" font-size="20" fill="#00f0ff" letter-spacing="1">UPI</text>
+                                    <path d="M58 8 L68 18 L58 28" fill="none" stroke="#00f0ff" stroke-width="3" stroke-linecap="round"/>
+                                    <path d="M68 8 L78 18 L68 28" fill="none" stroke="#ff0055" stroke-width="3" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                        </label>
+                        {% elif choice.data.value == 'Razorpay' or choice.value == 'Razorpay' or 'Razorpay' in choice.choice_label %}
+                        <label class="payment-method-card d-flex align-items-center justify-content-between gap-3">
+                            <div class="d-flex align-items-center gap-3">
+                                {{ choice.tag }}
+                                <div>
+                                    <span class="d-block fw-bold text-white font-family-orbitron fs-6">RAZORPAY GATEWAY</span>
+                                    <span class="text-secondary-custom small d-block" style="font-size: 0.75rem;">Pay via Cards, Net Banking, or Wallets</span>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 bg-dark rounded px-2 py-1 border border-secondary">
+                                <!-- Razorpay Icon SVG -->
+                                <svg width="75" height="20" viewBox="0 0 150 32" xmlns="http://www.w3.org/2000/svg">
+                                    <rect width="150" height="32" rx="4" fill="#080a0c"/>
+                                    <path d="M15 24 L25 8 L35 24 L28 24 L25 18 L22 24 Z" fill="#00f0ff"/>
+                                    <text x="40" y="22" font-family="'Orbitron', sans-serif" font-weight="900" font-size="14" fill="#ffffff" letter-spacing="0.5">Razorpay</text>
+                                </svg>
+                            </div>
+                        </label>
+                        {% else %}
+                        <label class="payment-method-card d-flex align-items-center gap-3">
+                            {{ choice.tag }}
+                            <div>
+                                <span class="d-block fw-bold text-white">{{ choice.choice_label }}</span>
+                            </div>
+                        </label>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary Sidebar -->
+            <div class="col-lg-5">
+                <div class="glass-panel p-3 mb-3">
+                    <h4 class="h5 brand-font text-info border-bottom border-secondary pb-2 mb-3">Order Summary</h4>
+                    
+                    <!-- Items scrollable list -->
+                    <div class="pe-2 mb-4" style="max-height: 200px; overflow-y: auto;">
+                        {% for item in items %}
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom border-secondary">
+                            <div class="d-flex align-items-center">
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="rounded border border-secondary me-3" style="width: 45px; height: 45px; object-fit: cover;">
+                                <div>
+                                    <h6 class="mb-0 summary-item-title">{{ item.product.name }}</h6>
+                                    <span class="text-secondary-custom small">Qty: {{ item.quantity }}</span>
+                                </div>
+                            </div>
+                            <span class="font-family-orbitron text-info small fw-bold">₹{{ item.subtotal }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Promo Code input -->
+                    <div class="mb-4">
+                        <label class="form-label-custom" for="promo-code-input">Promo Code</label>
+                        <div class="input-group">
+                            <input type="text" name="promo_code" id="promo-code-input" class="form-control" placeholder="e.g. DRIVE20">
+                            <button class="btn btn-outline-info font-family-orbitron fw-bold" type="button" onclick="applyPromo()">Apply</button>
+                        </div>
+                        <span id="promo-status" class="small mt-1 d-block"></span>
+                    </div>
+
+                    <!-- Calculations grid -->
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="summary-label">Subtotal:</span>
+                        <span class="summary-value">₹{{ subtotal }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 d-none" id="promo-discount-row">
+                        <span class="summary-label text-danger">Promo Discount (20%):</span>
+                        <span class="summary-value text-danger" id="promo-discount-val">-₹0.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="summary-label">GST Tax (18%):</span>
+                        <span class="summary-value">₹{{ tax|stringformat:".2f" }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="summary-label">Shipping Cost:</span>
+                        <span class="summary-value">
+                            {% if shipping_cost == 0.00 %}
+                            <span class="text-success">FREE</span>
+                            {% else %}
+                            ₹{{ shipping_cost }}
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <hr class="border-secondary mb-4">
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="grand-total-label brand-font">Grand Total:</span>
+                        <span class="grand-total-value" id="checkout-grand-total">₹{{ total|stringformat:".2f" }}</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-pay-custom w-100 py-3">
+                        <i class="fa-solid fa-credit-card me-2"></i>Pay and Confirm Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Visual toggles for payment selector
+    const radioBtns = document.querySelectorAll('.payment-method-card input[type="radio"]');
+    
+    function updateActiveCard() {
+        document.querySelectorAll('.payment-method-card').forEach(sel => sel.classList.remove('active'));
+        radioBtns.forEach(btn => {
+            if (btn.checked) {
+                btn.closest('.payment-method-card').classList.add('active');
+            }
+        });
+    }
+
+    radioBtns.forEach(btn => {
+        btn.addEventListener('change', updateActiveCard);
+    });
+    
+    // Initial active card run
+    updateActiveCard();
+
+    // Client-side visual preview for code DRIVE20
+    function applyPromo() {
+        const input = document.getElementById('promo-code-input').value.trim().toUpperCase();
+        const status = document.getElementById('promo-status');
+        const discountRow = document.getElementById('promo-discount-row');
+        const discountVal = document.getElementById('promo-discount-val');
+        const grandTotal = document.getElementById('checkout-grand-total');
+
+        const subtotal = parseFloat("{{ subtotal }}");
+        const shipping = parseFloat("{{ shipping_cost }}");
+        const tax = parseFloat("{{ tax }}");
+        const total = subtotal + shipping + tax;
+
+        if (input === 'DRIVE20') {
+            const discount = subtotal * 0.20;
+            const newTotal = total - discount;
+
+            discountRow.classList.remove('d-none');
+            discountVal.textContent = `-₹${discount.toFixed(2)}`;
+            grandTotal.textContent = `₹${newTotal.toFixed(2)}`;
+
+            status.className = "text-success small mt-1 d-block fw-bold";
+            status.textContent = "Promo DRIVE20 applied successfully! Saved 20% on item subtotal.";
+        } else {
+            discountRow.classList.add('d-none');
+            grandTotal.textContent = `₹${total.toFixed(2)}`;
+            status.className = "text-danger small mt-1 d-block fw-bold";
+            status.textContent = "Invalid or expired promo code.";
+        }
+    }
+</script>
+{% endblock %}

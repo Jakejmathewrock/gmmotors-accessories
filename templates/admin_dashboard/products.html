@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GM Motors Accessories - Product Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-md-5">
+    <div class="row g-4">
+        <!-- Sidebar Navigation column -->
+        <div class="col-lg-3">
+            <div class="glass-panel admin-sidebar p-3">
+                <div class="text-center py-4 border-bottom border-secondary mb-3">
+                    <h5 class="brand-font text-warning mb-0"><i class="fa-solid fa-gauge-high me-2"></i>ADMIN PORTAL</h5>
+                    <span class="text-muted small">Store Overview</span>
+                </div>
+                <div class="d-flex flex-column">
+                    <a href="{% url 'admin_dashboard' %}" class="admin-nav-link">
+                        <i class="fa-solid fa-chart-pie"></i>Dashboard Stats
+                    </a>
+                    <a href="{% url 'admin_products' %}" class="admin-nav-link active">
+                        <i class="fa-solid fa-gears"></i>Manage Products
+                    </a>
+                    <a href="{% url 'admin_categories' %}" class="admin-nav-link">
+                        <i class="fa-solid fa-tags"></i>Manage Categories
+                    </a>
+                    <a href="{% url 'admin_orders' %}" class="admin-nav-link">
+                        <i class="fa-solid fa-truck-ramp-box"></i>Manage Orders
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manage Products list -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <h2 class="h3 font-family-orbitron text-white mb-0">MANAGE PRODUCTS</h2>
+                <a href="{% url 'admin_product_create' %}" class="btn btn-neon">
+                    <i class="fa-solid fa-plus-circle me-2"></i>Add Product
+                </a>
+            </div>
+
+            <div class="glass-panel p-4">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle border-secondary mb-0" style="background: transparent;">
+                        <thead>
+                            <tr class="border-secondary text-muted small text-uppercase">
+                                <th scope="col" style="background: transparent; width: 60px;">Image</th>
+                                <th scope="col" style="background: transparent;">Part details</th>
+                                <th scope="col" style="background: transparent;">SKU</th>
+                                <th scope="col" style="background: transparent;">Category</th>
+                                <th scope="col" style="background: transparent;">Price</th>
+                                <th scope="col" style="background: transparent; text-align: center;">Stock</th>
+                                <th scope="col" style="background: transparent; text-align: center;">Active</th>
+                                <th scope="col" style="background: transparent; text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in products %}
+                            <tr class="border-secondary">
+                                <td style="background: transparent;">
+                                    <img src="{{ p.image.url }}" alt="{{ p.name }}" class="rounded border border-secondary" style="width: 45px; height: 45px; object-fit: cover;">
+                                </td>
+                                <td style="background: transparent;">
+                                    <span class="text-white fw-bold small d-block mb-1">{{ p.name }}</span>
+                                    {% if p.is_featured %}
+                                    <span class="badge bg-warning text-dark font-family-orbitron" style="font-size: 0.65rem;">FEATURED</span>
+                                    {% endif %}
+                                </td>
+                                <td style="background: transparent;" class="font-family-orbitron small text-info">{{ p.sku }}</td>
+                                <td style="background: transparent;" class="small text-muted">{{ p.category.name }}</td>
+                                <td style="background: transparent;" class="font-family-orbitron small">₹{{ p.price }}</td>
+                                <td style="background: transparent; text-align: center;">
+                                    <span class="fw-bold font-family-orbitron {% if p.stock < 5 %}text-danger{% else %}text-success{% endif %} small">
+                                        {{ p.stock }}
+                                    </span>
+                                </td>
+                                <td style="background: transparent; text-align: center;">
+                                    {% if p.is_active %}
+                                    <i class="fa-solid fa-circle-check text-success fs-6"></i>
+                                    {% else %}
+                                    <i class="fa-solid fa-circle-xmark text-muted fs-6"></i>
+                                    {% endif %}
+                                </td>
+                                <td style="background: transparent; text-align: right;">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a href="{% url 'admin_product_update' p.id %}" class="btn btn-sm btn-outline-info py-1 px-2 fs-7" title="Edit"><i class="fa-solid fa-edit"></i></a>
+                                        <a href="{% url 'admin_product_delete' p.id %}" class="btn btn-sm btn-outline-danger py-1 px-2 fs-7" title="Delete"><i class="fa-solid fa-trash-can"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center py-5 text-muted small">No products registered in the database catalog. Click Add Product to start.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

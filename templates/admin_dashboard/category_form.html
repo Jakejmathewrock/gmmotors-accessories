@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GM Motors Accessories - Category Manager{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-md-5">
+    <div class="row g-4">
+        <!-- Sidebar Navigation column -->
+        <div class="col-lg-3">
+            <div class="glass-panel admin-sidebar p-3">
+                <div class="text-center py-4 border-bottom border-secondary mb-3">
+                    <h5 class="brand-font text-warning mb-0"><i class="fa-solid fa-gauge-high me-2"></i>ADMIN PORTAL</h5>
+                    <span class="text-muted small">Store Overview</span>
+                </div>
+                <div class="d-flex flex-column">
+                    <a href="{% url 'admin_dashboard' %}" class="admin-nav-link">
+                        <i class="fa-solid fa-chart-pie"></i>Dashboard Stats
+                    </a>
+                    <a href="{% url 'admin_products' %}" class="admin-nav-link">
+                        <i class="fa-solid fa-gears"></i>Manage Products
+                    </a>
+                    <a href="{% url 'admin_categories' %}" class="admin-nav-link active">
+                        <i class="fa-solid fa-tags"></i>Manage Categories
+                    </a>
+                    <a href="{% url 'admin_orders' %}" class="admin-nav-link">
+                        <i class="fa-solid fa-truck-ramp-box"></i>Manage Orders
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Create/Edit form container -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h3 font-family-orbitron text-white mb-0">{{ title }}</h2>
+                <a href="{% url 'admin_categories' %}" class="btn btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-2"></i>Back to Categories
+                </a>
+            </div>
+
+            <div class="glass-panel p-4">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                    <div class="alert alert-danger bg-dark text-danger border-danger py-2">
+                        Please correct the errors in the form fields below.
+                    </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label text-muted small">Category Name</label>
+                            {{ form.name }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">FontAwesome Icon Class</label>
+                            {{ form.icon_class }}
+                            <span class="text-info small mt-1 d-block" style="font-size: 0.75rem;"><i class="fa-solid fa-info-circle me-1"></i>e.g., fa-car, fa-wheel, fa-lightbulb, fa-gauge-simple</span>
+                        </div>
+                        
+                        <div class="col-md-12">
+                            <label class="form-label text-muted small">Category Image (optional)</label>
+                            {{ form.image }}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label text-muted small">Description</label>
+                            {{ form.description }}
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-neon px-5 py-2">
+                                <i class="fa-solid fa-save me-2"></i>Save Category Details
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

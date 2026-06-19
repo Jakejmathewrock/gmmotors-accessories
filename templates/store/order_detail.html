@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GM Motors Accessories - Order Details #{{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb text-muted">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-info text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'order_history' %}" class="text-info text-decoration-none">Orders</a></li>
+            <li class="breadcrumb-item active text-white" aria-current="page">Order #{{ order.order_number }}</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header and Actions -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h1 class="h3 font-family-orbitron text-info mb-1">ORDER #{{ order.order_number }}</h1>
+            <p class="text-muted small mb-0">Placed on {{ order.created_at|date:"M d, Y, h:i A" }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'generate_pdf_invoice' order.order_number %}" class="btn btn-neon">
+                <i class="fa-solid fa-file-pdf me-2"></i>Download Invoice
+            </a>
+            <a href="{% url 'order_history' %}" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-arrow-left me-2"></i>Back to Orders
+            </a>
+        </div>
+    </div>
+
+    <!-- Visual Tracking Status Timeline -->
+    <div class="glass-panel p-4 mb-4">
+        <h4 class="h5 brand-font text-white mb-4">Tracking Timeline</h4>
+        <div class="d-flex justify-content-between align-items-center flex-wrap pt-2 pb-3">
+            <!-- Timeline step builder -->
+            <div class="track-step active">
+                <div class="track-icon">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                </div>
+                <h6 class="small mb-0 mt-2 text-white">Pending</h6>
+                <span class="text-xs text-muted" style="font-size: 0.7rem;">Order Received</span>
+            </div>
+            
+            <div class="track-step {% if order.status == 'Confirmed' or order.status == 'Shipped' or order.status == 'Delivered' %}active{% endif %}">
+                <div class="track-icon">
+                    <i class="fa-solid fa-check-double"></i>
+                </div>
+                <h6 class="small mb-0 mt-2 text-white">Confirmed</h6>
+                <span class="text-xs text-muted" style="font-size: 0.7rem;">Verified & Stocked</span>
+            </div>
+
+            <div class="track-step {% if order.status == 'Shipped' or order.status == 'Delivered' %}active{% endif %}">
+                <div class="track-icon">
+                    <i class="fa-solid fa-truck-fast"></i>
+                </div>
+                <h6 class="small mb-0 mt-2 text-white">Shipped</h6>
+                <span class="text-xs text-muted" style="font-size: 0.7rem;">In Transit</span>
+            </div>
+
+            <div class="track-step {% if order.status == 'Delivered' %}active{% endif %}">
+                <div class="track-icon">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h6 class="small mb-0 mt-2 text-white">Delivered</h6>
+                <span class="text-xs text-muted" style="font-size: 0.7rem;">Completed</span>
+            </div>
+        </div>
+
+        {% if order.tracking_number %}
+        <div class="mt-4 pt-3 border-top border-secondary text-muted small">
+            <span>Tracking Number: </span>
+            <span class="text-info fw-bold font-family-orbitron ms-1">{{ order.tracking_number }}</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Order layout details -->
+    <div class="row g-4">
+        <!-- Address & Payment Summary -->
+        <div class="col-lg-5">
+            <div class="glass-panel p-4 mb-4">
+                <h4 class="h5 brand-font text-info border-bottom border-secondary pb-2 mb-3">Delivery Address</h4>
+                <p class="mb-1 text-white fw-bold">{{ order.shipping_name }}</p>
+                <p class="mb-1 text-muted small">{{ order.shipping_address }}</p>
+                <p class="mb-1 text-muted small">{{ order.shipping_city }}, {{ order.shipping_state }} - {{ order.shipping_zip_code }}</p>
+                <p class="mb-3 text-muted small">{{ order.shipping_country }}</p>
+                <p class="mb-0 text-muted small"><i class="fa-solid fa-phone text-info me-2"></i>{{ order.shipping_phone }}</p>
+            </div>
+
+            <div class="glass-panel p-4">
+                <h4 class="h5 brand-font text-info border-bottom border-secondary pb-2 mb-3">Payment Information</h4>
+                <div class="d-flex justify-content-between mb-2 small text-muted">
+                    <span>Payment Method:</span>
+                    <span class="text-white">{{ order.payment.get_payment_method_display }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 small text-muted">
+                    <span>Transaction ID:</span>
+                    <span class="text-white font-family-orbitron small">{{ order.payment.transaction_id }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 small text-muted">
+                    <span>Transaction Date:</span>
+                    <span class="text-white">{{ order.payment.timestamp|date:"M d, Y, h:i A" }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-0 small text-muted">
+                    <span>Amount Transacted:</span>
+                    <span class="text-info font-family-orbitron fw-bold">₹{{ order.payment.amount }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Items Table list -->
+        <div class="col-lg-7">
+            <div class="glass-panel p-4 h-100">
+                <h4 class="h5 brand-font text-info border-bottom border-secondary pb-2 mb-3">Order Items</h4>
+                <div class="table-responsive mb-4">
+                    <table class="table table-dark table-hover align-middle border-secondary mb-0" style="background: transparent;">
+                        <thead>
+                            <tr class="border-secondary text-muted small text-uppercase">
+                                <th scope="col" style="background: transparent;">Product</th>
+                                <th scope="col" style="background: transparent; text-align: center;">Qty</th>
+                                <th scope="col" style="background: transparent;">Unit Price</th>
+                                <th scope="col" style="background: transparent; text-align: right;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr class="border-secondary">
+                                <td style="background: transparent;">
+                                    <div class="d-flex align-items-center">
+                                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="rounded me-3 border border-secondary" style="width: 50px; height: 50px; object-fit: cover;">
+                                        <div>
+                                            <a href="{% url 'product_detail' item.product.slug %}" class="text-white text-decoration-none fw-bold small d-block mb-1">{{ item.product.name }}</a>
+                                            <span class="text-muted small">SKU: {{ item.product.sku }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="background: transparent; text-align: center;" class="small">
+                                    {{ item.quantity }}
+                                </td>
+                                <td style="background: transparent;" class="font-family-orbitron small">
+                                    ₹{{ item.price }}
+                                </td>
+                                <td style="background: transparent; text-align: right;" class="font-family-orbitron text-info small">
+                                    ₹{{ item.subtotal }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <hr class="border-secondary mb-4">
+
+                <!-- Totals -->
+                <div class="d-flex justify-content-between mb-2 small text-muted">
+                    <span>Items Subtotal:</span>
+                    <span class="font-family-orbitron text-white">₹{{ order.total_amount }}</span>
+                </div>
+                {% if order.discount_amount > 0 %}
+                <div class="d-flex justify-content-between mb-2 small text-muted">
+                    <span>Discount Applied:</span>
+                    <span class="font-family-orbitron text-danger">-₹{{ order.discount_amount }}</span>
+                </div>
+                {% endif %}
+                <div class="d-flex justify-content-between align-items-center mb-0 mt-3 pt-3 border-top border-secondary">
+                    <span class="fw-bold brand-font text-white">Grand Total:</span>
+                    <span class="fw-bold font-family-orbitron text-info fs-4">₹{{ order.final_amount }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

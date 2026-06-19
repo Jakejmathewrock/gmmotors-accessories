@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GM Motors Accessories - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-md-5">
+    <div class="row g-4">
+        <!-- Sidebar Navigation column -->
+        <div class="col-lg-3">
+            <div class="glass-panel admin-sidebar p-3">
+                <div class="text-center py-4 border-bottom border-secondary mb-3">
+                    <h5 class="brand-font text-warning mb-0"><i class="fa-solid fa-gauge-high me-2 animate__animated animate__pulse animate__infinite"></i>ADMIN PORTAL</h5>
+                    <span class="text-muted small">Store Overview</span>
+                </div>
+                <div class="d-flex flex-column">
+                    <a href="{% url 'admin_dashboard' %}" class="admin-nav-link active">
+                        <i class="fa-solid fa-chart-pie"></i>Dashboard Stats
+                    </a>
+                    <a href="{% url 'admin_products' %}" class="admin-nav-link">
+                        <i class="fa-solid fa-gears"></i>Manage Products
+                    </a>
+                    <a href="{% url 'admin_categories' %}" class="admin-nav-link">
+                        <i class="fa-solid fa-tags"></i>Manage Categories
+                    </a>
+                    <a href="{% url 'admin_orders' %}" class="admin-nav-link">
+                        <i class="fa-solid fa-truck-ramp-box"></i>Manage Orders
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard stats and charts -->
+        <div class="col-lg-9">
+            <h2 class="h3 font-family-orbitron mb-4 text-white">DASHBOARD ANALYTICS</h2>
+            
+            <!-- Overall counters row -->
+            <div class="row g-3 mb-5">
+                <div class="col-md-3 col-sm-6">
+                    <div class="glass-panel p-4 text-center border-start border-3 border-info">
+                        <span class="text-muted small d-block mb-1 text-uppercase">Total Revenue</span>
+                        <h4 class="font-family-orbitron text-info fw-bold mb-0">₹{{ total_sales|stringformat:".2f" }}</h4>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="glass-panel p-4 text-center border-start border-3 border-warning">
+                        <span class="text-muted small d-block mb-1 text-uppercase">Active Orders</span>
+                        <h4 class="font-family-orbitron text-warning fw-bold mb-0">{{ active_orders_count }}</h4>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="glass-panel p-4 text-center border-start border-3 border-primary">
+                        <span class="text-muted small d-block mb-1 text-uppercase">Total Customers</span>
+                        <h4 class="font-family-orbitron text-primary fw-bold mb-0">{{ total_customers }}</h4>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="glass-panel p-4 text-center border-start border-3 border-danger">
+                        <span class="text-muted small d-block mb-1 text-uppercase">Low Stock Alert</span>
+                        <h4 class="font-family-orbitron text-danger fw-bold mb-0">{{ low_stock_count }}</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="row g-4 mb-5">
+                <div class="col-md-6">
+                    <div class="glass-panel p-4">
+                        <h4 class="h5 brand-font text-info border-bottom border-secondary pb-2 mb-3">Products by Category</h4>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="glass-panel p-4">
+                        <h4 class="h5 brand-font text-info border-bottom border-secondary pb-2 mb-3">Revenue by Method</h4>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="paymentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed alerts and recent orders grids -->
+            <div class="row g-4">
+                <!-- Low stock alert list -->
+                <div class="col-md-6">
+                    <div class="glass-panel p-4 h-100">
+                        <h4 class="h5 brand-font text-danger border-bottom border-secondary pb-2 mb-3"><i class="fa-solid fa-triangle-exclamation me-2"></i>Critical Inventory Alerts</h4>
+                        {% if low_stock_products %}
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                                <tbody>
+                                    {% for p in low_stock_products %}
+                                    <tr class="border-secondary">
+                                        <td style="background: transparent;" class="small text-white py-2">{{ p.name }}</td>
+                                        <td style="background: transparent;" class="font-family-orbitron small text-danger py-2">{{ p.stock }} units left</td>
+                                        <td style="background: transparent;" class="text-end py-2">
+                                            <a href="{% url 'admin_product_update' p.id %}" class="btn btn-sm btn-outline-info py-0 px-2 fs-8">Restock</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4 text-muted small">
+                            <i class="fa-solid fa-circle-check text-success fs-3 mb-2"></i>
+                            <p class="mb-0">All product stocks are at optimal levels!</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Recent Orders list -->
+                <div class="col-md-6">
+                    <div class="glass-panel p-4 h-100">
+                        <h4 class="h5 brand-font text-info border-bottom border-secondary pb-2 mb-3"><i class="fa-solid fa-clock-rotate-left me-2"></i>Recent Orders</h4>
+                        {% if recent_orders %}
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                                <tbody>
+                                    {% for o in recent_orders %}
+                                    <tr class="border-secondary">
+                                        <td style="background: transparent;" class="font-family-orbitron text-info small py-2">{{ o.order_number }}</td>
+                                        <td style="background: transparent;" class="small text-white py-2">₹{{ o.final_amount }}</td>
+                                        <td style="background: transparent;" class="py-2">
+                                            <span class="badge {% if o.status == 'Delivered' %}bg-success{% else %}bg-warning text-dark{% endif %} fs-8">{{ o.status }}</span>
+                                        </td>
+                                        <td style="background: transparent;" class="text-end py-2">
+                                            <a href="{% url 'admin_order_detail' o.id %}" class="btn btn-sm btn-outline-info py-0 px-2 fs-8">View</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted small py-4 text-center">No orders registered yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Categories Chart Config
+    const ctxCat = document.getElementById('categoryChart').getContext('2d');
+    new Chart(ctxCat, {
+        type: 'doughnut',
+        data: {
+            labels: {{ category_labels|safe }},
+            datasets: [{
+                data: {{ category_counts|safe }},
+                backgroundColor: [
+                    '#00f0ff', '#ff0055', '#39ff14', '#ffd700', '#8a2be2', '#ff4500'
+                ],
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#919eab', font: { family: 'Inter' } }
+                }
+            }
+        }
+    });
+
+    // Payments Chart Config
+    const ctxPay = document.getElementById('paymentChart').getContext('2d');
+    new Chart(ctxPay, {
+        type: 'bar',
+        data: {
+            labels: {{ payment_labels|safe }},
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: {{ payment_totals|safe }},
+                backgroundColor: '#00f0ff',
+                borderColor: '#0072ff',
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#919eab', font: { family: 'Orbitron', size: 9 } }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#919eab', font: { family: 'Inter', size: 10 } }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

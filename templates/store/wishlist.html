@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GM Motors Accessories - My Wishlist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="h3 font-family-orbitron mb-4 text-info"><i class="fa-solid fa-heart me-2 text-danger"></i>MY WISHLIST</h1>
+
+    <div class="glass-panel p-4">
+        {% if products %}
+        <div class="row g-4">
+            {% for prod in products %}
+            <div class="col-lg-3 col-md-6 col-sm-6" id="wishlist-prod-{{ prod.id }}">
+                <div class="product-card">
+                    <div class="product-img-container">
+                        {% if prod.discount_price %}
+                        <span class="product-badge">-{{ prod.get_discount_percentage }}%</span>
+                        {% endif %}
+                        <a href="{% url 'product_detail' prod.slug %}">
+                            <img src="{{ prod.image.url }}" alt="{{ prod.name }}">
+                        </a>
+                        <button class="product-wishlist-btn ajax-toggle-wishlist" data-product-id="{{ prod.id }}" data-url="{% url 'toggle_wishlist_ajax' %}" title="Remove from Wishlist">
+                            <i class="fas fa-heart text-danger"></i>
+                        </button>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category">{{ prod.category.name }}</span>
+                        <a href="{% url 'product_detail' prod.slug %}" class="product-title">{{ prod.name }}</a>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <div class="product-price-container">
+                                <span class="product-price">₹{{ prod.get_price }}</span>
+                                {% if prod.discount_price %}
+                                <span class="product-old-price">₹{{ prod.price }}</span>
+                                {% endif %}
+                            </div>
+                            
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-neon p-2 ajax-add-to-cart" data-product-id="{{ prod.id }}" data-url="{% url 'add_to_cart_ajax' %}" title="Add to Cart">
+                                <i class="fa-solid fa-cart-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fa-regular fa-heart fs-1 text-muted mb-3"></i>
+            <h3 class="brand-font text-white h4">Your Wishlist is empty</h3>
+            <p class="text-muted small mb-4">Save your favorite parts and upgrades here to keep track of them.</p>
+            <a href="{% url 'product_list' %}" class="btn btn-neon">Browse Upgrades <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

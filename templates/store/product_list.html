@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GM Motors - Shop Accessories Catalog{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb text-muted">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-info text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item active text-white" aria-current="page">Shop</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Sidebar filters -->
+        <div class="col-lg-3">
+            <div class="glass-panel p-4 mb-4">
+                <h4 class="h5 brand-font text-info border-bottom border-secondary pb-2 mb-3">Categories</h4>
+                <div class="list-group list-group-flush bg-transparent">
+                    <a href="{% url 'product_list' %}{% if q %}?q={{ q }}{% endif %}" class="list-group-item bg-transparent text-white border-0 py-2 ps-0 {% if not selected_category %}text-info{% endif %}">
+                        All Collections
+                    </a>
+                    {% for cat in categories %}
+                    <a href="{% url 'product_list' %}?category={{ cat.slug }}{% if q %}&q={{ q }}{% endif %}" class="list-group-item bg-transparent text-white border-0 py-2 ps-0 d-flex justify-content-between align-items-center {% if selected_category == cat %}text-info{% endif %}">
+                        {{ cat.name }}
+                        <span class="badge bg-secondary rounded-pill small">{{ cat.products.count }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="glass-panel p-4">
+                <h4 class="h5 brand-font text-info border-bottom border-secondary pb-2 mb-3">Filter & Sort</h4>
+                <form action="{% url 'product_list' %}" method="GET">
+                    {% if selected_category %}
+                    <input type="hidden" name="category" value="{{ selected_category.slug }}">
+                    {% endif %}
+                    {% if q %}
+                    <input type="hidden" name="q" value="{{ q }}">
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">Sort By</label>
+                        <select name="sort" class="form-select bg-dark text-white border-secondary" onchange="this.form.submit()">
+                            <option value="" {% if not sort %}selected{% endif %}>Default Sorting</option>
+                            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                            <option value="latest" {% if sort == 'latest' %}selected{% endif %}>New Arrivals</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Products List Area -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div>
+                    <h2 class="h3 font-family-orbitron mb-1">
+                        {% if selected_category %}{{ selected_category.name }}{% else %}All Accessories{% endif %}
+                    </h2>
+                    <p class="text-muted small mb-0">Showing {{ products.count }} results</p>
+                </div>
+                {% if q %}
+                <div class="badge bg-dark border border-secondary p-2">
+                    Search: "<span class="text-info">{{ q }}</span>" 
+                    <a href="{% url 'product_list' %}{% if selected_category %}?category={{ selected_category.slug }}{% endif %}" class="text-danger ms-2 text-decoration-none"><i class="fa-solid fa-times-circle"></i></a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Product Grid -->
+            <div class="row g-4">
+                {% for prod in products %}
+                <div class="col-md-4 col-sm-6">
+                    <div class="product-card">
+                        <div class="product-img-container">
+                            {% if prod.discount_price %}
+                            <span class="product-badge">-{{ prod.get_discount_percentage }}%</span>
+                            {% endif %}
+                            <a href="{% url 'product_detail' prod.slug %}">
+                                <img src="{{ prod.image.url }}" alt="{{ prod.name }}">
+                            </a>
+                            <button class="product-wishlist-btn ajax-toggle-wishlist" data-product-id="{{ prod.id }}" data-url="{% url 'toggle_wishlist_ajax' %}" title="Add to Wishlist">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-category">{{ prod.category.name }}</span>
+                            <a href="{% url 'product_detail' prod.slug %}" class="product-title">{{ prod.name }}</a>
+                            
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <div class="product-price-container">
+                                    <span class="product-price">₹{{ prod.get_price }}</span>
+                                    {% if prod.discount_price %}
+                                    <span class="product-old-price">₹{{ prod.price }}</span>
+                                    {% endif %}
+                                </div>
+                                
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-neon p-2 ajax-add-to-cart" data-product-id="{{ prod.id }}" data-url="{% url 'add_to_cart_ajax' %}" title="Add to Cart">
+                                    <i class="fa-solid fa-cart-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5 glass-panel">
+                    <i class="fa-solid fa-magnifying-glass fs-2 text-muted mb-3"></i>
+                    <h4 class="brand-font text-white">No products found</h4>
+                    <p class="text-muted small">Try refining your search keyword or check other categories.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

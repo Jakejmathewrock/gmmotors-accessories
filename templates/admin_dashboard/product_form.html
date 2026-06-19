@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GM Motors Accessories - Product Manager{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-md-5">
+    <div class="row g-4">
+        <!-- Sidebar Navigation column -->
+        <div class="col-lg-3">
+            <div class="glass-panel admin-sidebar p-3">
+                <div class="text-center py-4 border-bottom border-secondary mb-3">
+                    <h5 class="brand-font text-warning mb-0"><i class="fa-solid fa-gauge-high me-2"></i>ADMIN PORTAL</h5>
+                    <span class="text-muted small">Store Overview</span>
+                </div>
+                <div class="d-flex flex-column">
+                    <a href="{% url 'admin_dashboard' %}" class="admin-nav-link">
+                        <i class="fa-solid fa-chart-pie"></i>Dashboard Stats
+                    </a>
+                    <a href="{% url 'admin_products' %}" class="admin-nav-link active">
+                        <i class="fa-solid fa-gears"></i>Manage Products
+                    </a>
+                    <a href="{% url 'admin_categories' %}" class="admin-nav-link">
+                        <i class="fa-solid fa-tags"></i>Manage Categories
+                    </a>
+                    <a href="{% url 'admin_orders' %}" class="admin-nav-link">
+                        <i class="fa-solid fa-truck-ramp-box"></i>Manage Orders
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create/Edit Form container -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h3 font-family-orbitron text-white mb-0">{{ title }}</h2>
+                <a href="{% url 'admin_products' %}" class="btn btn-outline-secondary">
+                    <i class="fa-solid fa-arrow-left me-2"></i>Back to Products
+                </a>
+            </div>
+
+            <div class="glass-panel p-4">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                    <div class="alert alert-danger bg-dark text-danger border-danger py-2">
+                        Please correct the errors in the form fields below.
+                    </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label text-muted small">Product Name</label>
+                            {{ form.name }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">SKU Code</label>
+                            {{ form.sku }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">Category</label>
+                            {{ form.category }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">Main Image</label>
+                            {{ form.image }}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">Base Price (₹)</label>
+                            {{ form.price }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">Discount Price (₹, optional)</label>
+                            {{ form.discount_price }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">Stock Inventory</label>
+                            {{ form.stock }}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label text-muted small">Description</label>
+                            {{ form.description }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-check mt-3">
+                                {{ form.is_featured }}
+                                <label class="form-check-label text-white small" for="{{ form.is_featured.id_for_label }}">
+                                    <b>Featured Product</b> (Show on homepage banners and list)
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check mt-3">
+                                {{ form.is_active }}
+                                <label class="form-check-label text-white small" for="{{ form.is_active.id_for_label }}">
+                                    <b>Active Product</b> (Available for buyers to view and purchase)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-neon px-5 py-2">
+                                <i class="fa-solid fa-save me-2"></i>Save Product Details
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GM Motors Accessories - Secure Payment{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="glass-panel p-4 p-md-5 glow-border payment-card-box">
+                <div class="text-center mb-4 pb-3 border-bottom border-secondary">
+                    <h2 class="brand-font text-white mb-1">SECURE PAYMENT</h2>
+                    <span class="sub-header text-info font-family-orbitron fs-6">ORDER #{{ order.order_number }}</span>
+                </div>
+
+                <div class="mb-4">
+                    <h5 class="sub-header text-muted small mb-2 text-center">Amount to Pay</h5>
+                    <h3 class="display-6 font-family-orbitron text-center text-gradient-cyan mb-0">₹{{ order.final_amount }}</h3>
+                </div>
+
+                <!-- UPI Mock payment display -->
+                {% if order.payment_method == 'UPI' %}
+                <div id="upi-payment-panel" class="text-center animate__animated animate__fadeIn">
+                    <p class="small text-muted mb-3">Scan the QR code below using any UPI App (GPay, PhonePe, Paytm, BHIM) to complete payment.</p>
+                    
+                    <div class="qr-code-box mb-3 shadow-lg border border-light p-3 rounded" style="background: #ffffff; display: inline-block;">
+                        <!-- Mock QR code graphic -->
+                        <svg class="mx-auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" style="width: 180px; height: 180px;">
+                            <!-- Nested squares simulating QR finder patterns -->
+                            <rect width="100" height="100" fill="#ffffff"/>
+                            <rect x="5" y="5" width="25" height="25" fill="#080a0c"/>
+                            <rect x="10" y="10" width="15" height="15" fill="#ffffff"/>
+                            <rect x="12" y="12" width="11" height="11" fill="#080a0c"/>
+                            
+                            <rect x="70" y="5" width="25" height="25" fill="#080a0c"/>
+                            <rect x="75" y="10" width="15" height="15" fill="#ffffff"/>
+                            <rect x="77" y="12" width="11" height="11" fill="#080a0c"/>
+                            
+                            <rect x="5" y="70" width="25" height="25" fill="#080a0c"/>
+                            <rect x="10" y="75" width="15" height="15" fill="#ffffff"/>
+                            <rect x="12" y="77" width="11" height="11" fill="#080a0c"/>
+                            
+                            <!-- Random squares simulating QR codes payload -->
+                            <rect x="40" y="10" width="10" height="5" fill="#080a0c"/>
+                            <rect x="45" y="20" width="5" height="15" fill="#080a0c"/>
+                            <rect x="15" y="45" width="10" height="10" fill="#080a0c"/>
+                            <rect x="35" y="35" width="25" height="10" fill="#080a0c"/>
+                            <rect x="55" y="55" width="15" height="15" fill="#080a0c"/>
+                            <rect x="75" y="40" width="10" height="20" fill="#080a0c"/>
+                            <rect x="35" y="70" width="20" height="15" fill="#080a0c"/>
+                            <rect x="80" y="80" width="10" height="10" fill="#080a0c"/>
+                        </svg>
+                    </div>
+
+                    <!-- UPI supported app badges -->
+                    <div class="d-flex justify-content-center gap-2 mb-4">
+                        <span class="badge bg-dark border border-secondary text-white px-2 py-1"><span style="color:#4285F4">G</span><span style="color:#EA4335">P</span><span style="color:#FBBC05">a</span><span style="color:#34A853">y</span></span>
+                        <span class="badge bg-dark border border-secondary text-white px-2 py-1"><span style="color:#673ab7; font-weight: bold;">PhonePe</span></span>
+                        <span class="badge bg-dark border border-secondary text-white px-2 py-1"><span style="color:#00baf2; font-weight: bold;">Paytm</span></span>
+                        <span class="badge bg-dark border border-secondary text-white px-2 py-1"><span style="color:#00a8cc; font-weight: bold;">BHIM</span></span>
+                    </div>
+ 
+                    <div class="mb-4 text-start">
+                        <label class="form-label text-muted small">Simulated Transaction/Ref ID</label>
+                        <input type="text" id="upi-ref-input" class="form-control bg-dark border-secondary text-white font-family-orbitron" value="{{ upi_ref_id }}" readonly>
+                        <span class="text-info small mt-1 d-block"><i class="fa-solid fa-circle-info me-1"></i> A simulated reference code has been populated for validation.</span>
+                    </div>
+ 
+                    <a href="{% url 'payment_success' order.order_number %}?method=UPI&transaction_id={{ upi_ref_id }}" class="btn btn-neon w-100 py-3">
+                        <i class="fa-solid fa-circle-check me-2"></i>Verify UPI Payment
+                    </a>
+                </div>
+                {% endif %}
+ 
+                <!-- Razorpay Mock payment display -->
+                {% if order.payment_method == 'Razorpay' %}
+                <div id="razorpay-payment-panel" class="text-center py-3 animate__animated animate__fadeIn">
+                    <p class="small text-muted mb-4">Click below to open the simulated Razorpay E-Commerce Checkout Payment gateway.</p>
+                    
+                    <button type="button" class="btn btn-neon-secondary w-100 py-3 mb-3" onclick="openRazorpayMock()">
+                        <i class="fa-solid fa-wallet me-2"></i>Pay via Razorpay Portal
+                    </button>
+                    
+                    <a href="{% url 'checkout' %}" class="btn btn-outline-secondary w-100 py-2">
+                        Cancel Payment
+                    </a>
+                </div>
+ 
+                <!-- Simulated Razorpay Popup Modals (Glassmorphism overlay) -->
+                <div id="razorpay-mock-modal" class="position-fixed top-0 start-0 w-100 h-100 justify-content-center align-items-center d-none" style="background: rgba(8,10,12,0.85); z-index: 10000; backdrop-filter: blur(5px);">
+                    <div class="glass-panel p-0 glow-border text-start animate__animated animate__zoomIn" style="width: 90%; max-width: 440px; background-color: #0c1220; border-radius: 12px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.6);">
+                        <!-- Razorpay Modal Header -->
+                        <div class="p-3 text-white d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #0b72e7 0%, #064b9e 100%);">
+                            <div>
+                                <h5 class="mb-0 brand-font fs-6">GM Motors Accessories</h5>
+                                <span class="text-white-50 small font-family-orbitron" style="font-size: 0.75rem;">ORDER #{{ order.order_number }}</span>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-black-50 mb-1 font-family-orbitron" style="font-size: 0.65rem;">TEST MODE</span>
+                                <h5 class="mb-0 font-family-orbitron text-white">₹{{ order.final_amount }}</h5>
+                            </div>
+                        </div>
+
+                        <!-- Razorpay Modal Body -->
+                        <div class="p-4" style="background-color: #0c1220;">
+                            <!-- Tabs Navigation -->
+                            <div class="d-flex border-bottom border-secondary mb-3">
+                                <button type="button" class="btn text-info border-0 pb-2 px-3 fw-bold" id="tab-card-btn" onclick="switchRpTab('card')" style="font-size: 0.9rem;">
+                                    <i class="fa-solid fa-credit-card me-1"></i>Card
+                                </button>
+                                <button type="button" class="btn text-muted border-0 pb-2 px-3 fw-bold" id="tab-upi-btn" onclick="switchRpTab('upi')" style="font-size: 0.9rem;">
+                                    <i class="fa-solid fa-mobile-screen me-1"></i>UPI
+                                </button>
+                                <button type="button" class="btn text-muted border-0 pb-2 px-3 fw-bold" id="tab-net-btn" onclick="switchRpTab('net')" style="font-size: 0.9rem;">
+                                    <i class="fa-solid fa-building-columns me-1"></i>Net Banking
+                                </button>
+                            </div>
+
+                            <!-- Tab Contents -->
+                            <!-- Card Tab -->
+                            <div id="rp-tab-card" class="rp-tab-content">
+                                <div class="mb-3">
+                                    <label class="form-label text-muted small mb-1">Card Number</label>
+                                    <input type="text" class="form-control bg-dark border-secondary text-white font-family-orbitron" placeholder="4111 2222 3333 4444" value="4111 2222 3333 4444" readonly>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label text-muted small mb-1">Expiry</label>
+                                        <input type="text" class="form-control bg-dark border-secondary text-white font-family-orbitron" placeholder="12/29" value="12/29" readonly>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label text-muted small mb-1">CVV</label>
+                                        <input type="password" class="form-control bg-dark border-secondary text-white font-family-orbitron" placeholder="•••" value="123" readonly>
+                                    </div>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" checked id="save-card-check">
+                                    <label class="form-check-label text-muted small" for="save-card-check">
+                                        Securely save this card for future payments
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- UPI Tab -->
+                            <div id="rp-tab-upi" class="rp-tab-content d-none">
+                                <div class="mb-3">
+                                    <label class="form-label text-muted small mb-1">Enter UPI ID (VPA)</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control bg-dark border-secondary text-white font-family-orbitron" placeholder="driver@okaxis" value="driver" readonly>
+                                        <span class="input-group-text bg-secondary border-secondary text-white font-family-orbitron" style="font-size: 0.85rem;">@okaxis</span>
+                                    </div>
+                                </div>
+                                <p class="small text-muted">A simulated payment request will be sent to your UPI App.</p>
+                            </div>
+
+                            <!-- Netbanking Tab -->
+                            <div id="rp-tab-net" class="rp-tab-content d-none">
+                                <label class="form-label text-muted small mb-2">Popular Banks</label>
+                                <div class="d-grid gap-2 mb-3" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm py-2 text-white border-secondary">SBI</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm py-2 text-white border-secondary">HDFC</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm py-2 text-white border-secondary">ICICI</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm py-2 text-white border-secondary">AXIS</button>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-flex flex-column gap-2 mt-4 pt-2 border-top border-secondary">
+                                <a href="{% url 'payment_success' order.order_number %}?method=Razorpay" class="btn btn-primary py-2 text-uppercase fw-bold font-family-orbitron" style="background-color: #0b72e7; border-color: #0b72e7; box-shadow: 0 0 10px rgba(11, 114, 231, 0.4);">
+                                    <i class="fa-solid fa-shield-halved me-2"></i>Pay ₹{{ order.final_amount }}
+                                </a>
+                                <button type="button" class="btn btn-outline-danger py-2 text-uppercase fw-bold font-family-orbitron" onclick="closeRazorpayMock()">
+                                    <i class="fa-solid fa-times me-2"></i>Decline / Cancel
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Razorpay Secure Footer -->
+                        <div class="p-2 text-center text-muted small border-top border-secondary d-flex justify-content-center align-items-center gap-1" style="background-color: #080a0c; font-size: 0.75rem;">
+                            <i class="fa-solid fa-lock text-success me-1"></i> Secured by Razorpay | PCI-DSS Compliant
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function openRazorpayMock() {
+        const modal = document.getElementById('razorpay-mock-modal');
+        if (modal) {
+            modal.classList.remove('d-none');
+            modal.classList.add('d-flex');
+        }
+    }
+    
+    function closeRazorpayMock() {
+        const modal = document.getElementById('razorpay-mock-modal');
+        if (modal) {
+            modal.classList.remove('d-flex');
+            modal.classList.add('d-none');
+        }
+    }
+
+    function switchRpTab(tab) {
+        document.querySelectorAll('.rp-tab-content').forEach(c => c.classList.add('d-none'));
+        
+        const cardBtn = document.getElementById('tab-card-btn');
+        const upiBtn = document.getElementById('tab-upi-btn');
+        const netBtn = document.getElementById('tab-net-btn');
+        
+        cardBtn.className = "btn text-muted border-0 pb-2 px-3 fw-bold";
+        upiBtn.className = "btn text-muted border-0 pb-2 px-3 fw-bold";
+        netBtn.className = "btn text-muted border-0 pb-2 px-3 fw-bold";
+        
+        if (tab === 'card') {
+            document.getElementById('rp-tab-card').classList.remove('d-none');
+            cardBtn.className = "btn text-info border-0 pb-2 px-3 fw-bold";
+        } else if (tab === 'upi') {
+            document.getElementById('rp-tab-upi').classList.remove('d-none');
+            upiBtn.className = "btn text-info border-0 pb-2 px-3 fw-bold";
+        } else if (tab === 'net') {
+            document.getElementById('rp-tab-net').classList.remove('d-none');
+            netBtn.className = "btn text-info border-0 pb-2 px-3 fw-bold";
+        }
+    }
+</script>
+{% endblock %}
